@@ -78,4 +78,4 @@ const ask = async () => {
   });
 };
 
-ask();s
+ask();
