@@ -1,5 +1,5 @@
-import 'dotenv/config'; // Automatically loads variables from .env
-//import { Agent, AgentInputItem, Runner } from "@openai/agents";
+import 'dotenv/config'; 
+
 import readline from "readline";
 import { Agent, Runner } from "@openai/agents";
 import OpenAI from "openai";
@@ -12,7 +12,7 @@ const wrunityHelper = new Agent({
   name: "Wrunity Helper",
   instructions:
     "Eres un asistente técnico de Wrunity Technologies. Tu tarea es responder preguntas sobre desarrollo en Python, FastAPI y AWS. Sé claro, breve y práctico. Si el usuario pregunta algo fuera de ese ámbito, responde educadamente que no está dentro de tu área técnica.",
-  model: "gpt-5",
+  model: "gpt-5-nano",
   modelSettings: {
     reasoning: { effort: "low" },
     store: true,
@@ -78,4 +78,4 @@ const ask = async () => {
   });
 };
 
-ask();s
+ask();
