@@ -1,0 +1,22 @@
+[project]
+name = "openai-agent-builder-onboarding"
+version = "0.1.0"
+description = "Python port of the OpenAI Agent Builder onboarding example"
+authors = [
+    {name = "Jing Guan Chong"}
+]
+readme = "README.md"
+requires-python = "^3.10"
+dependencies = [
+    "openai-agents (>=0.3.3,<0.4.0)",
+    "pydantic (>=2.12.0,<3.0.0)",
+    "python-dotenv (>=1.1.1,<2.0.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+package-mode = false

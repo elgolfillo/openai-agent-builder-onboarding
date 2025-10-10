@@ -1,1 +1,1 @@
-node agent_builder_onboarding.mjs
+poetry run python test_agent.py
