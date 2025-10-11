@@ -1,1 +1,8 @@
+
+# Prueba local
 poetry run python test_agent.py
+
+# Prueba discord
+poetry run python bot_wrunity_helper.py
+
+!ask Explícame cómo crear un endpoint básico en FastAPI
