@@ -1,74 +1,125 @@
-# 🧠 OpenAI Agent Builder Onboarding (Python)
+# 🧠 Wrunity Helper Agent (OpenAI Agent Builder Onboarding)
 
-Este repositorio muestra cómo ejecutar localmente un agente creado con **OpenAI Agent Builder**, ahora completamente migrado a **Python** usando el paquete `openai-agents` y gestionado con **Poetry**.
-
----
-
-## 🚀 Guía rápida
-
-1. Clona el repositorio:
-   ```bash
-   git clone https://github.com/elgolfillo/openai-agent-builder-onboarding.git
-   cd openai-agent-builder-onboarding
-   ```
-2. Instala las dependencias con Poetry:
-   ```bash
-   poetry install
-   ```
-3. Crea un archivo `.env` en la raíz con tu clave de OpenAI:
-   ```bash
-   OPENAI_API_KEY=tu_clave_aqui
-   ```
-4. Ejecuta el agente:
-   ```bash
-   poetry run python test_agent.py
-   ```
-5. El script imprimirá una respuesta inicial y luego podrás seguir interactuando con el agente desde la terminal. Para salir, envía una línea vacía o pulsa `Ctrl+C`.
+This repository demonstrates how to run the **Wrunity Helper** agent locally using the Python OpenAI Agent Development Kit (ADK) together with **Poetry** for dependency management. It now includes a Discord integration so the same agent can answer questions directly inside a Discord server.
 
 ---
 
-## 🧩 Estructura del proyecto
+## 🚀 Overview
 
-- `.env` – Variables de entorno (no versionar).
-- `.gitignore` – Reglas adaptadas a entornos Python y Poetry.
-- `pyproject.toml` / `poetry.lock` – Metadatos del proyecto y dependencias bloqueadas.
-- `test_agent.py` – Script principal que ejecuta el agente y expone una CLI interactiva.
-- `README.md` – Esta guía.
+- **Language & Runtime**: Python 3.12 (compatible with 3.10+)
+- **Agent**: Wrunity Helper, powered by `openai-agents`
+- **Interfaces**:
+  - `test_agent.py`: interactive CLI workflow for quick local testing
+  - `bot_wrunity_helper.py`: Discord bot that forwards guild questions to the agent
 
----
-
-## 🧠 Sobre el agente
-
-El agente **Wrunity Helper** está configurado con el modelo `gpt-5`, instrucciones en español y ajuste de razonamiento en modo `low`. Mantiene el mismo comportamiento que la versión previa en JavaScript, mostrando una respuesta inicial y permitiendo consultas posteriores dentro de la misma sesión.
+Use this project as a reference for wiring OpenAI agents to multiple front-ends while keeping configuration secure via environment variables.
 
 ---
 
-## 🧰 Stack utilizado
+## 📦 Requirements
 
-- Python 3.10+
-- Poetry 2.x como gestor de dependencias
-- `openai-agents` – SDK oficial para agentes en Python
-- `pydantic` – Validación de entradas
-- `python-dotenv` – Gestión de variables de entorno
-
----
-
-## 💡 Próximos pasos sugeridos
-
-- Ajustar las instrucciones del agente para tu caso de uso.
-- Incorporar nuevas herramientas en Agent Builder y probarlas localmente.
-- Añadir pruebas unitarias con `pytest` para validar flujos específicos.
+- Python 3.10 or later (3.12.2 recommended)
+- Poetry 1.6+
+- A valid OpenAI API key with ADK access
+- Discord Bot token (if you plan to run the Discord integration)
 
 ---
 
-## 📜 Autoría
+## 🔧 Installation
 
-Jing Guan Chong  
-Data Engineer · Wrunity Technologies · MIT Professional Education Learning Facilitator  
-📧 jingguan.chong@gmail.com
+```bash
+git clone https://github.com/elgolfillo/openai-agent-builder-onboarding.git
+cd openai-agent-builder-onboarding
+poetry install
+```
+
+All project dependencies are described in `pyproject.toml` and pinned in `poetry.lock`.
 
 ---
 
-## 🪪 Licencia
+## 🔐 Environment Configuration
 
-Este repositorio se distribuye bajo licencia MIT con fines educativos y demostrativos.
+Create a `.env` file in the project root (never commit it) and provide the required secrets:
+
+```bash
+OPENAI_API_KEY=your_openai_key_here
+DISCORD_TOKEN=your_discord_bot_token_here  # Optional unless you run the Discord bot
+```
+
+The application uses [`python-dotenv`](https://github.com/theskumar/python-dotenv) to load these variables on startup. Tokens are read only at runtime and are not logged.
+
+---
+
+## ▶️ Usage
+
+### CLI Agent
+
+Run the interactive terminal experience:
+
+```bash
+poetry run python test_agent.py
+```
+
+You will get an initial answer from the agent and can continue the conversation in the same session. Exit with an empty line or `Ctrl+C`.
+
+### Discord Bot
+
+Ensure both `OPENAI_API_KEY` and `DISCORD_TOKEN` are set, then start the bot:
+
+```bash
+poetry run python bot_wrunity_helper.py
+```
+
+Invite the bot to your server and use:
+
+```
+!ask How do I deploy FastAPI on AWS?
+```
+
+The bot streams the prompt through the same agent workflow and replies in the channel.
+
+---
+
+## 🧱 Architecture
+
+- `test_agent.py`: defines the Wrunity Helper agent, validates inputs, and exposes `run_workflow()` which executes the OpenAI ADK pipeline.
+- `bot_wrunity_helper.py`: loads environment variables, ensures both secrets are present, registers a `!ask` command via `discord.ext.commands`, and relays questions to `run_workflow()`.
+
+Both entry points share the same agent configuration to guarantee consistent behaviour across local CLI sessions and Discord interactions.
+
+---
+
+## 🛡️ Security & Best Practices
+
+- Keep `.env` local; `.gitignore` already prevents it from being tracked.
+- Rotate API keys periodically and restrict Discord bot permissions to the commands it needs.
+- When publishing the repository, update the GitHub description and topics to highlight “OpenAI Agent Builder”, “Discord bot”, and “Poetry” for easier discovery.
+
+---
+
+## 📸 Optional Evidence
+
+If you capture screenshots or GIFs of the Discord bot in action, place them under a `docs/` directory and reference them here. Avoid embedding tokens or channel identifiers in media assets.
+
+---
+
+## 🧰 Tech Stack
+
+- `openai-agents` for agent orchestration
+- `discord.py` for Discord integration
+- `pydantic` for payload validation
+- `python-dotenv` for environment management
+
+---
+
+## ✨ Next Steps
+
+- Customize the agent’s instructions and toolset in `test_agent.py`.
+- Add tests (e.g., with `pytest`) to validate prompts and error handling.
+- Extend the Discord bot with role-based permissions or additional slash commands.
+
+---
+
+## 🪪 License
+
+Distributed under the MIT License for educational and demonstration purposes.
