@@ -10,8 +10,9 @@ import os
 import discord
 from discord.ext import commands
 from dotenv import load_dotenv
+from pydantic import ValidationError
 
-from test_agent import ensure_api_key, run_workflow
+from test_agent import WorkflowInput, ensure_api_key, run_workflow
 
 # Load environment variables from .env so tokens are available.
 load_dotenv()
@@ -44,6 +45,7 @@ async def on_ready() -> None:
 @bot.command(name="ask")
 async def ask_command(ctx: commands.Context, *, question: str | None = None) -> None:
     """Handle the !ask command by forwarding the question to the agent."""
+    question = (question or "").strip()
     if not question:
         await ctx.reply(
             "Por favor, proporciona una pregunta. Usa `!ask <tu pregunta>`.",
@@ -53,7 +55,14 @@ async def ask_command(ctx: commands.Context, *, question: str | None = None) -> 
 
     async with ctx.typing():
         try:
-            response = await run_workflow(question)
+            workflow_input = WorkflowInput(input_as_text=question)
+            result = await run_workflow(workflow_input)
+        except ValidationError:
+            await ctx.reply(
+                "La pregunta no es válida. Inténtalo de nuevo con un texto diferente.",
+                mention_author=False,
+            )
+            return
         except Exception:  # pragma: no cover - defensive guardrail
             logging.exception("Error while executing run_workflow for Discord bot.")
             await ctx.reply(
@@ -62,6 +71,15 @@ async def ask_command(ctx: commands.Context, *, question: str | None = None) -> 
             )
             return
 
+    if isinstance(result, dict):
+        response = result.get("output_text", "")
+    elif isinstance(result, str):
+        response = result
+    else:  # pragma: no cover - defensive guardrail
+        logging.warning("Unexpected workflow result type: %s", type(result))
+        response = str(result)
+
+    response = response.strip() or "Sin respuesta del agente."
     await ctx.reply(response, mention_author=False)
 
 
