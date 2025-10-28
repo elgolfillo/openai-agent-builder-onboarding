@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import asyncio
 import os
-from typing import Any, List
+from typing import Any, Dict, List
 
 from dotenv import load_dotenv
 from openai.types.shared.reasoning import Reasoning
@@ -64,14 +64,17 @@ def _build_conversation(prompt: str) -> List[dict[str, Any]]:
     ]
 
 
-async def run_workflow(input_text: str) -> str:
+async def run_workflow(workflow_input: WorkflowInput | str) -> Dict[str, Any]:
     """
-    Execute the workflow for the provided input text and return the final answer.
+    Execute the workflow for the provided input and return the agent response payload.
     """
-    try:
-        workflow_input = WorkflowInput(input_as_text=input_text)
-    except ValidationError as exc:  # pragma: no cover - defensive guardrail
-        raise ValueError("Invalid workflow input") from exc
+    if isinstance(workflow_input, str):
+        try:
+            workflow_input = WorkflowInput(input_as_text=workflow_input)
+        except ValidationError as exc:  # pragma: no cover - defensive guardrail
+            raise ValueError("Invalid workflow input") from exc
+    elif not isinstance(workflow_input, WorkflowInput):
+        raise TypeError("workflow_input must be a str or WorkflowInput instance.")
 
     conversation_history = _build_conversation(workflow_input.input_as_text)
 
@@ -86,7 +89,9 @@ async def run_workflow(input_text: str) -> str:
         ),
     )
 
-    return result.final_output_as(str)
+    return {
+        "output_text": result.final_output_as(str),
+    }
 
 
 async def ask(prompt: str) -> str:
@@ -99,20 +104,20 @@ async def ask(prompt: str) -> str:
 
 async def interactive_session() -> None:
     """Run a REPL that keeps sending questions to the agent."""
-    initial_answer = await run_workflow(
+    initial_result = await run_workflow(
         "Explícame cómo crear un endpoint básico en FastAPI."
     )
     print("\n🧠 Wrunity Helper dice:\n")
-    print(initial_answer)
+    print(initial_result.get("output_text", ""))
     print("\n──────────────────────────────\n")
 
     while True:
         question = (await ask("💬 Question for Wrunity Helper: ")).strip()
         if not question:
             break
-        answer = await run_workflow(question)
+        result = await run_workflow(question)
         print("\n🧠 Wrunity Helper dice:\n")
-        print(answer)
+        print(result.get("output_text", ""))
         print("\n──────────────────────────────\n")
 
 
